@@ -140,7 +140,7 @@ app.post('/api/ai/run', aiLimiter, upload.single('image'), async (req, res, next
     const moduleName = String(req.body.module || '').trim();
     const message = String(req.body.message || '').trim().slice(0, 12000);
     const language = ['uz','ru','en'].includes(req.body.language) ? req.body.language : 'uz';
-    const valid = [...GEMINI_MODULES, ...GROK_MODULES, ...DUAL_MODULES].some(s => s.has(moduleName));
+    const valid = GEMINI_MODULES.has(moduleName) || GROK_MODULES.has(moduleName) || DUAL_MODULES.has(moduleName);
     if (!valid) return res.status(400).json({ error: 'AI moduli topilmadi.' });
     if (!message && !req.file) return res.status(400).json({ error: 'Savol yozing yoki rasm yuboring.' });
     if (REQUIRE_TELEGRAM_AUTH && !verifyTelegramInitData(req.get('X-Telegram-Init-Data'))) {
