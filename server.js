@@ -177,7 +177,10 @@ app.use((err, _req, res, _next) => {
   if (err instanceof multer.MulterError) {
     return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'Rasm 7 MB dan katta.' : 'Rasm yuklanmadi.' });
   }
-  const status = err.status || 500;
-  return res.status(status).json({ error: status === 500 ? 'Serverda xatolik yuz berdi.' : err.message });
+  // Log diagnostic details on Render without ever logging API keys or request headers.
+  console.error('[TALABAX_REQUEST_ERROR]', { name: err.name, message: String(err.message || 'Unknown error').slice(0, 500), status: err.status || 500 });
+  const status = err.status || (err.name === 'TimeoutError' || err.name === 'AbortError' ? 504 : 500);
+  const message = status === 500 ? 'Server ichki xatosi. Render loglarini tekshiring.' : String(err.message || 'AI provayderida xatolik.').slice(0, 500);
+  return res.status(status).json({ error: message });
 });
 app.listen(PORT, '0.0.0.0', () => console.log('TALABAX API listening on port ' + PORT));
